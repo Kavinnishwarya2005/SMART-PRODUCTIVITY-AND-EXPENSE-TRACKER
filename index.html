@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Productivity & Expense Tracker (SPET)</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Add Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <h1>Smart Productivity & Expense Tracker</h1>
+                <div class="header-actions">
+                    <!-- Firebase Auth Section -->
+                    <div id="authSection" class="auth-section" style="display: none;">
+                        <span id="userEmail" class="user-email"></span>
+                        <button class="btn btn--outline btn--sm" id="logoutBtn">Logout</button>
+                    </div>
+                    <div id="loginSection" class="auth-section">
+                        <button class="btn btn--outline btn--sm" id="loginBtn">Login</button>
+                    </div>
+                    
+                    <button class="btn btn--outline btn--sm" id="exportBtn">Export Data</button>
+                    <button class="btn btn--outline btn--sm" id="importBtn">Import Data</button>
+                    <input type="file" id="importFile" accept=".json,.xlsx" style="display: none;">
+                    <button class="btn btn--outline btn--sm" id="clearDataBtn">Clear All</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <div class="container">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+                    <button class="tab-btn" data-tab="tasks">✅ Tasks</button>
+                    <button class="tab-btn" data-tab="expenses">💰 Expenses</button>
+                    <button class="tab-btn" data-tab="sms-parser">📱 SMS Parser</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Login/Signup Section -->
+                <div id="auth-tab" class="tab-content active">
+                    <div class="auth-container">
+                        <h2>Welcome to SPET</h2>
+                        <p class="text-secondary">Please login or sign up to sync your data across devices</p>
+                        
+                        <div class="auth-form">
+                            <div class="form-group">
+                                <label class="form-label" for="authEmail">Email</label>
+                                <input type="email" class="form-control" id="authEmail" placeholder="Enter your email">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="authPassword">Password</label>
+                                <input type="password" class="form-control" id="authPassword" placeholder="Enter your password">
+                            </div>
+                            <div class="auth-actions">
+                                <button class="btn btn--primary" id="signInBtn">Sign In</button>
+                                <button class="btn btn--outline" id="signUpBtn">Sign Up</button>
+                            </div>
+                            <div id="authMessage" class="auth-message"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Tab -->
+                <div id="dashboard" class="tab-content">
+                    <div class="dashboard-header">
+                        <h2>Dashboard Overview</h2>
+                        <p class="text-secondary">Your productivity and finance summary</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="totalTasks">0</div>
+                                <div class="stat-label">Total Tasks</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">⏳</div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="pendingTasks">0</div>
+                                <div class="stat-label">Pending Tasks</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">💰</div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="totalExpenses">₹0</div>
+                                <div class="stat-label">Total Expenses</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">📱</div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="smsExpenses">0</div>
+                                <div class="stat-label">SMS Expenses</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-section">
+                        <div class="chart-container">
+                            <h3>Expenses by Category</h3>
+                            <div class="chart-wrapper" style="position: relative; height: 400px;">
+                                <canvas id="expenseChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tasks Tab -->
+                <div id="tasks" class="tab-content">
+                    <div class="section-header">
+                        <h2>Task Management</h2>
+                        <button class="btn btn--primary" id="addTaskBtn">+ Add Task</button>
+                    </div>
+
+                    <div class="filters-section">
+                        <div class="filter-group">
+                            <select class="form-control" id="taskStatusFilter">
+                                <option value="all">All Tasks</option>
+                                <option value="pending">Pending</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <select class="form-control" id="taskPriorityFilter">
+                                <option value="all">All Priorities</option>
+                                <option value="high">High Priority</option>
+                                <option value="medium">Medium Priority</option>
+                                <option value="low">Low Priority</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="tasksList" class="tasks-list"></div>
+                </div>
+
+                <!-- Expenses Tab -->
+                <div id="expenses" class="tab-content">
+                    <div class="section-header">
+                        <h2>Expense Tracking</h2>
+                        <button class="btn btn--primary" id="addExpenseBtn">+ Add Expense</button>
+                    </div>
+
+                    <div class="filters-section">
+                        <div class="filter-group">
+                            <select class="form-control" id="expenseCategoryFilter">
+                                <option value="all">All Categories</option>
+                                <option value="food">Food & Dining</option>
+                                <option value="transport">Transport</option>
+                                <option value="shopping">Shopping</option>
+                                <option value="utilities">Utilities</option>
+                                <option value="entertainment">Entertainment</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <input type="text" class="form-control" id="expenseSearch" placeholder="Search expenses...">
+                        </div>
+                    </div>
+
+                    <div id="expensesList" class="expenses-list"></div>
+                </div>
+
+                <!-- SMS Parser Tab -->
+                <div id="sms-parser" class="tab-content">
+                    <div class="section-header">
+                        <h2>SMS Transaction Parser</h2>
+                        <p class="text-secondary">Paste your bank SMS messages to automatically extract and categorize expenses</p>
+                    </div>
+
+                    <div class="sms-parser-section">
+                        <div class="sms-input-section">
+                            <label class="form-label" for="smsInput">Paste Bank SMS Message</label>
+                            <textarea class="form-control" id="smsInput" rows="6" 
+                                placeholder="Paste your bank transaction SMS here...&#10;&#10;Example:&#10;Your A/c XX1234 is debited with Rs.2,500.00 on 10-Aug-25 at AMAZON INDIA. Avbl bal Rs.15,750.00"></textarea>
+                            <div class="sms-actions">
+                                <button class="btn btn--primary" id="parseSmsBtn">Parse SMS</button>
+                                <button class="btn btn--secondary" id="sampleSmsBtn">Load Sample SMS</button>
+                            </div>
+                        </div>
+
+                        <div class="sms-results" id="smsResults"></div>
+                    </div>
+
+                    <div class="sample-sms-section">
+                        <h3>Sample SMS Messages for Testing</h3>
+                        <div class="sample-sms-list" id="sampleSmsList"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="taskModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="taskModalTitle">Add New Task</h3>
+                <button class="modal-close" id="closeTaskModal">&times;</button>
+            </div>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label class="form-label" for="taskTitle">Task Title *</label>
+                    <input type="text" class="form-control" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="taskDescription">Description</label>
+                    <textarea class="form-control" id="taskDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="taskPriority">Priority</label>
+                    <select class="form-control" id="taskPriority">
+                        <option value="low">Low Priority</option>
+                        <option value="medium" selected>Medium Priority</option>
+                        <option value="high">High Priority</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="taskDueDate">Due Date</label>
+                    <input type="date" class="form-control" id="taskDueDate">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn--outline" id="cancelTask">Cancel</button>
+                    <button type="submit" class="btn btn--primary" id="saveTask">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Expense Modal -->
+    <div id="expenseModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="expenseModalTitle">Add New Expense</h3>
+                <button class="modal-close" id="closeExpenseModal">&times;</button>
+            </div>
+            <form id="expenseForm">
+                <div class="form-group">
+                    <label class="form-label" for="expenseAmount">Amount (₹) *</label>
+                    <input type="number" class="form-control" id="expenseAmount" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="expenseCategory">Category</label>
+                    <select class="form-control" id="expenseCategory">
+                        <option value="food">🍽️ Food & Dining</option>
+                        <option value="transport">🚗 Transport</option>
+                        <option value="shopping">🛍️ Shopping</option>
+                        <option value="utilities">💡 Utilities</option>
+                        <option value="entertainment">🎬 Entertainment</option>
+                        <option value="healthcare">🏥 Healthcare</option>
+                        <option value="other">📝 Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="expenseDescription">Description</label>
+                    <input type="text" class="form-control" id="expenseDescription" placeholder="Optional description">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="expenseDate">Date</label>
+                    <input type="date" class="form-control" id="expenseDate">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn--outline" id="cancelExpense">Cancel</button>
+                    <button type="submit" class="btn btn--primary" id="saveExpense">Save Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="modal hidden">
+        <div class="modal-content modal-content--small">
+            <div class="modal-header">
+                <h3 id="confirmTitle">Confirm Action</h3>
+                <button class="modal-close" id="closeConfirmModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">Are you sure you want to proceed?</p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn--outline" id="cancelConfirm">Cancel</button>
+                <button type="button" class="btn btn--primary" id="confirmAction">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div id="messageContainer" class="message-container"></div>
+    
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

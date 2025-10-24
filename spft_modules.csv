@@ -1,0 +1,7 @@
+Module,Components,Complexity
+User Authentication,"Login/Register, JWT Tokens, User Sessions",Medium
+Task Management,"CRUD Operations, Priority Setting, Due Dates",Medium
+Expense Tracking,"Manual Entry, Categorization, Transaction History",High
+SMS Processing,"SMS Reading, Bank Parser, Auto-categorization",Very High
+Budget Management,"Budget Limits, Spending Alerts, Monthly Tracking",Medium
+Dashboard & Reports,"Charts, Financial Insights, Export Features",High

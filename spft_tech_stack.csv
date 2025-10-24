@@ -1,0 +1,6 @@
+Layer,Technologies,Purpose
+Frontend,"React.js, HTML5, CSS3, JavaScript",User Interface and Experience
+Backend,"Node.js, Express.js, JWT Authentication",API Development and Business Logic
+Database,"MongoDB/MySQL, Mongoose/Sequelize ORM",Data Storage and Management
+SMS Processing,"SMS Parser API, Regular Expressions, NLP",Automated Expense Tracking
+Deployment,"Vercel/Netlify (Frontend), Render/Railway (Backend)",Production Environment Hosting

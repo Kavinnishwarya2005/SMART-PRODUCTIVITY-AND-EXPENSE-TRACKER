@@ -1,0 +1,7 @@
+Phase,Duration_Weeks,Key_Deliverables
+Planning & Setup,1,"Project Setup, Requirements Analysis, Tech Stack Selection"
+Backend Development,3,"Node.js/Express API, Authentication, Database Models"
+Frontend Development,3,"React Frontend, UI Components, State Management"
+SMS Integration,2,"SMS Parser, Bank Message Processing, Automation"
+Database Implementation,1,"Database Schema, Data Migration, Performance Optimization"
+Testing & Deployment,2,"Testing, Bug Fixes, Production Deployment"

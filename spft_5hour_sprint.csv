@@ -1,0 +1,6 @@
+Hour,Focus,Deliverables,Key_Files
+1,Basic HTML/CSS/JS Frontend,Working HTML forms for tasks/expenses,"index.html, styles.css, app.js"
+2,Core Task & Expense Functions,JavaScript CRUD operations with localStorage,"taskManager.js, expenseTracker.js"
+3,SMS Parser Implementation,SMS text parsing with sample bank messages,"smsParser.js, bankPatterns.js"
+4,Integration & Basic Styling,Connected frontend with all features working,"dashboard.js, charts integration"
+5,Testing & Demo Preparation,Deployed demo + presentation materials,"README.md, demo screenshots"
